@@ -1,7 +1,7 @@
 import argparse
 import re
 from glob import glob
-from os.path import basename, join, splitext
+from os.path import basename, join
 import yaml
 from typing import List, Dict
 from site import getsitepackages
@@ -258,24 +258,25 @@ def main():
 
     backend.set_output_root_folder(args.output_directory)
 
-    # Prepend so user specified can override defaults if necessary
-    if not args.skip_core_set:
-        icd_directories = ASPN_ICD_DIRS
-    else:
-        icd_directories = []
-    icd_directories[:0] = args.extra_icd_dirs
-    yaml_files = []
-    base_filenames = []
+    def yamls_in(directory: str) -> list[str]:
+        return sorted(glob(join(get_aspn_icd_root(), directory, '*.yaml')))
 
-    for directory in icd_directories:
-        yamls_in_dir = glob(join(get_aspn_icd_root(), directory, '*.yaml'))
-        yamls_in_dir.sort()
-        # Don't add duplicate types. First in wins.
-        for yaml_in_dir in yamls_in_dir:
-            base_filename = splitext(basename(yaml_in_dir))
-            if base_filename not in base_filenames:
-                base_filenames += [base_filename]
-                yaml_files += [yaml_in_dir]
+    # Core set first, in its usual order, so core message type enum values and base types (e.g.
+    # TypeHeader) are unchanged by extensions. A user-specified file replaces the core file of the
+    # same name in place; new extension files are appended after the core set. Across user dirs,
+    # first in wins.
+    yaml_by_name: dict[str, str] = {}
+    for directory in [] if args.skip_core_set else ASPN_ICD_DIRS:
+        for yaml_in_dir in yamls_in(directory):
+            yaml_by_name.setdefault(basename(yaml_in_dir), yaml_in_dir)
+    user_names: set[str] = set()
+    for directory in args.extra_icd_dirs:
+        for yaml_in_dir in yamls_in(directory):
+            name = basename(yaml_in_dir)
+            if name not in user_names:
+                user_names.add(name)
+                yaml_by_name[name] = yaml_in_dir
+    yaml_files = list(yaml_by_name.values())
 
     for yaml_path in yaml_files:
         with open(yaml_path) as f:
