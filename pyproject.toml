@@ -7,8 +7,8 @@ authors = [ { name = 'IS4S', email = 'pntos@is4s.com' } ]
 requires-python = '>=3.10'
 
 dependencies = [
-    # kozaxo/ASPN-ICD experimental/leo_satnav: ASPN 2023 + LEO satnav enum entries
-    'aspn @ git+https://github.com/kozaxo/ASPN-ICD.git@bf09b8093a581c170ee8c58f9d408bad0d88521c',
+    # kozaxo/ASPN-ICD experimental/leo_satnav: ASPN 2023 + LEO satnav enum entries, int32 satnav prn
+    'aspn @ git+https://github.com/kozaxo/ASPN-ICD.git@a9e3da61e4790010b7e3b5fcb3eeac5c2378ee8b',
     'black==26.3.1',
     'clang-format==14',
     # main branch, committed 2 May, 2022
